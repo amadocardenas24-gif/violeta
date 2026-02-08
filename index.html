@@ -2,147 +2,89 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <title>Resonancia Violeta - Cascada Armónica</title>
+    <title>SISTEMA VIOLETA - PESQUISA ORIGINAL</title>
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
     <style>
-        body { margin: 0; background: #000; overflow: hidden; font-family: 'Segoe UI', sans-serif; }
-        canvas { position: absolute; top: 0; left: 0; z-index: 1; }
-        #controles { 
-            position: relative; z-index: 10; text-align: center; 
-            top: 20px; color: #d8b4fe; letter-spacing: 3px;
+        body { 
+            background: #0d001a; 
+            color: #d1aaff; 
+            font-family: 'Segoe UI', sans-serif; 
+            padding: 30px;
         }
-        button {
-            background: rgba(168, 85, 247, 0.2); border: 1px solid #a855f7;
-            color: white; padding: 15px 30px; cursor: pointer; border-radius: 5px;
-            text-transform: uppercase; transition: 0.5s;
+        .nave-box { 
+            border: 2px solid #6a00ff; 
+            background: rgba(20, 0, 40, 0.9); 
+            padding: 25px; 
+            border-radius: 20px; 
+            box-shadow: 0 0 25px #6a00ff;
         }
-        button:hover { background: #a855f7; box-shadow: 0 0 30px #a855f7; }
-        #freq-display { font-size: 10px; margin-top: 10px; opacity: 0.6; }
+        h1 { 
+            color: #bc80ff; 
+            text-align: center; 
+            letter-spacing: 3px;
+            text-shadow: 0 0 10px #6a00ff;
+        }
+        #grafica_plasma { 
+            width: 100%; 
+            height: 450px; 
+        }
+        .info { 
+            margin-top: 20px; 
+            border-top: 1px solid #6a00ff;
+            padding-top: 15px;
+            font-style: italic;
+        }
     </style>
 </head>
 <body>
 
-    <div id="controles">
-        <button id="btnStart">Iniciar Cascada de Resonancia</button>
-        <div id="freq-display">Sincronía: Pendiente</div>
-    </div>
+<div class="nave-box">
+    <h1>RESONANCIA VIOLETA</h1>
+    
+    <div id="grafica_plasma"></div>
 
-    <canvas id="canvas"></canvas>
+    <div class="info">
+        Registro de interacción: Lápiz de Salud + Imán + Bola Facetada.<br>
+        Enfoque: Sentir el campo con los ojos cerrados.
+    </div>
+</div>
 
 <script>
-    const canvas = document.getElementById('canvas');
-    const ctx = canvas.getContext('2d');
-    const btn = document.getElementById('btnStart');
-    const display = document.getElementById('freq-display');
-    
-    let audioCtx, oscL, oscR, gainL, gainR;
-    let frame = 0;
-    const PHI = 1.61803398875;
-
-    function resize() {
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
-    }
-    window.onresize = resize;
-    resize();
-
-    // --- MOTOR DE AUDIO DINÁMICO (ASCENDENTE/DESCENDENTE) ---
-    function initAudio() {
-        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        const merger = audioCtx.createChannelMerger(2);
-
-        oscL = audioCtx.createOscillator();
-        oscR = audioCtx.createOscillator();
-        gainL = audioCtx.createGain();
-        gainR = audioCtx.createGain();
-
-        gainL.gain.value = 0.07;
-        gainR.gain.value = 0.07;
-
-        oscL.connect(gainL).connect(merger, 0, 0);
-        oscR.connect(gainR).connect(merger, 0, 1);
-        merger.connect(audioCtx.destination);
-
-        oscL.start();
-        oscR.start();
-        btn.style.display = 'none';
-    }
-
-    function actualizarAudio() {
-        if (!audioCtx) return;
-
-        // CICLO DE CASCADA: El tono base oscila pero tiende a descender
-        // Usamos una combinación de senos para que no sea mecánico
-        const tiempo = audioCtx.currentTime * 0.1; 
-        const baseFreq = 256 - (Math.sin(tiempo) * 20) - (tiempo % 10); // Tendencia descendente
-        const diffBinaural = 8 / PHI; // 4.94Hz (Theta profundo/Sanación)
-
-        oscL.frequency.setTargetAtTime(baseFreq, audioCtx.currentTime, 0.1);
-        oscR.frequency.setTargetAtTime(baseFreq + diffBinaural, audioCtx.currentTime, 0.1);
-
-        display.innerText = `Frecuencia Base: ${baseFreq.toFixed(1)}Hz | Pulso Binaural: ${diffBinaural.toFixed(2)}Hz`;
-    }
-
-    function dibujarNucleo(x, y, pulse) {
-        ctx.save();
-        ctx.translate(x, y);
-        for(let i = 0; i < 4; i++) {
-            let s = (2.5 / Math.pow(PHI, i)) * pulse;
-            ctx.beginPath();
-            ctx.moveTo(0, 0);
-            ctx.bezierCurveTo(-15*s, -20*s, -35*s, 10*s, 0, 35*s);
-            ctx.bezierCurveTo(35*s, 10*s, 15*s, -20*s, 0, 0);
-            ctx.fillStyle = i === 0 ? "white" : `rgba(168, 85, 247, ${0.4/i})`;
-            ctx.shadowBlur = 40 * pulse;
-            ctx.shadowColor = "#a855f7";
-            ctx.fill();
+    function flujoOriginal() {
+        var t = [];
+        var v = [];
+        for (var i = 0; i < 120; i++) {
+            t.push(i);
+            // Representación visual de la vibración que sientes
+            var pulso = 50 + 10 * Math.sin(i * 0.2) + (Math.random() * 8);
+            v.push(pulso);
         }
-        ctx.restore();
+        return { x: t, y: v };
     }
 
-    function animar() {
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.15)';
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-        
-        frame++;
-        const cx = canvas.width / 2;
-        const cy = canvas.height / 2;
-        
-        // El pulso visual sigue la cascada del audio
-        const pulse = 1 + Math.sin(frame * 0.04) * 0.12;
+    var datos = flujoOriginal();
 
-        actualizarAudio();
+    var trace = {
+        x: datos.x,
+        y: datos.y,
+        fill: 'tozeroy',
+        type: 'scatter',
+        mode: 'lines',
+        line: { color: '#bc80ff', width: 3, shape: 'spline' },
+        fillcolor: 'rgba(106, 0, 255, 0.2)',
+        name: 'Plasma'
+    };
 
-        // Vórtice de Implosión
-        ctx.save();
-        ctx.translate(cx, cy);
-        ctx.rotate(frame * 0.002);
-        for(let i=0; i<12; i++) {
-            ctx.rotate(Math.PI / 6);
-            ctx.beginPath();
-            ctx.strokeStyle = `rgba(168, 85, 247, ${0.1 * pulse})`;
-            ctx.moveTo(100 * pulse, 0);
-            ctx.quadraticCurveTo(200, 200, 500, 0);
-            ctx.stroke();
-        }
-        ctx.restore();
+    var layout = {
+        paper_bgcolor: 'rgba(0,0,0,0)',
+        plot_bgcolor: 'rgba(0,0,0,0)',
+        xaxis: { showgrid: false, color: '#6a00ff' },
+        yaxis: { showgrid: true, gridcolor: '#2a0055', color: '#6a00ff' },
+        margin: { t: 20, b: 40, l: 50, r: 20 }
+    };
 
-        // Onda Violeta
-        ctx.beginPath();
-        ctx.strokeStyle = "#e0b0ff";
-        ctx.lineWidth = 2;
-        for(let x = 0; x < canvas.width; x++) {
-            const y = cy + Math.sin(x * 0.01 + frame * 0.06) * (50 * pulse);
-            if(x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-        }
-        ctx.stroke();
-
-        dibujarNucleo(cx, cy - 20, pulse);
-
-        requestAnimationFrame(animar);
-    }
-
-    btn.onclick = initAudio;
-    animar();
+    Plotly.newPlot('grafica_plasma', [trace], layout);
 </script>
+
 </body>
 </html>
