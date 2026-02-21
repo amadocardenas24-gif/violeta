@@ -2,89 +2,741 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <title>SISTEMA VIOLETA - PESQUISA ORIGINAL</title>
-    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <title>WINTER · DUAL</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <style>
-        body { 
-            background: #0d001a; 
-            color: #d1aaff; 
-            font-family: 'Segoe UI', sans-serif; 
-            padding: 30px;
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
         }
-        .nave-box { 
-            border: 2px solid #6a00ff; 
-            background: rgba(20, 0, 40, 0.9); 
-            padding: 25px; 
-            border-radius: 20px; 
-            box-shadow: 0 0 25px #6a00ff;
+        body {
+            background: #0a120a;
+            color: #b0ffb0;
+            font-family: 'Courier New', monospace;
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            transition: background-color 1s ease;
         }
-        h1 { 
-            color: #bc80ff; 
-            text-align: center; 
-            letter-spacing: 3px;
-            text-shadow: 0 0 10px #6a00ff;
+        /* Estado pineal: violeta con pulso 8 Hz */
+        body.pineal-mode.estado-armonico {
+            background: radial-gradient(circle, #2e0854, #000000);
+            animation: pulsoVioleta 0.125s infinite;
         }
-        #grafica_plasma { 
-            width: 100%; 
-            height: 450px; 
+        /* Estado próstata: granate con pulso 10.5 Hz */
+        body.prostate-mode.estado-armonico {
+            background: radial-gradient(circle, #4a0e0e, #1a0303);
+            animation: pulsoGranate 0.095s infinite; /* 10.5 Hz ≈ 95 ms */
         }
-        .info { 
-            margin-top: 20px; 
-            border-top: 1px solid #6a00ff;
-            padding-top: 15px;
-            font-style: italic;
+        @keyframes pulsoVioleta {
+            0% { filter: brightness(1); }
+            50% { filter: brightness(1.3); }
+            100% { filter: brightness(1); }
+        }
+        @keyframes pulsoGranate {
+            0% { filter: brightness(1); }
+            50% { filter: brightness(1.25); }
+            100% { filter: brightness(1); }
+        }
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            width: 100%;
+            text-align: center;
+        }
+        h1 {
+            font-size: 2.5rem;
+            text-shadow: 0 0 15px #2a8;
+            margin: 10px 0;
+        }
+        .selector-modo {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 15px 0;
+        }
+        .modo-btn {
+            background: #1a2a1a;
+            border: 2px solid #3a8;
+            color: #b0ffb0;
+            font-size: 1.2rem;
+            padding: 10px 20px;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .modo-btn.activo {
+            background: #3a6a3a;
+            border-color: #8f8;
+            color: white;
+            box-shadow: 0 0 15px #2a8;
+        }
+        body.pineal-mode .modo-btn.pineal {
+            background: #3a6a3a;
+            border-color: #8f8;
+            color: white;
+        }
+        body.prostate-mode .modo-btn.prostate {
+            background: #6a3a3a;
+            border-color: #f88;
+            color: #ffb0b0;
+        }
+        .tiempo {
+            font-size: 5rem;
+            font-weight: bold;
+            font-family: monospace;
+            background: #1a2a1a;
+            padding: 30px 20px;
+            border-radius: 60px;
+            border: 3px solid #3a8;
+            margin: 20px 0;
+            box-shadow: 0 0 30px #1a4a1a;
+            transition: all 0.5s;
+        }
+        body.pineal-mode.estado-armonico .tiempo {
+            background: #2a1a3a;
+            border-color: #a56eff;
+            color: #e0b0ff;
+            box-shadow: 0 0 30px #6a2a8a;
+        }
+        body.prostate-mode.estado-armonico .tiempo {
+            background: #3a1a1a;
+            border-color: #c86;
+            color: #ffc0c0;
+            box-shadow: 0 0 30px #a42;
+        }
+        .boton-grande {
+            background: #3a6a3a;
+            border: 3px solid #8f8;
+            color: white;
+            font-size: 2.2rem;
+            font-weight: bold;
+            padding: 25px 0;
+            border-radius: 80px;
+            text-align: center;
+            cursor: pointer;
+            box-shadow: 0 8px 0 #1a3a1a;
+            margin: 20px 0;
+            transition: 0.05s;
+        }
+        .boton-grande.activo {
+            background: #6a3a3a;
+            border-color: #f88;
+            box-shadow: 0 8px 0 #3a1a1a;
+        }
+        .boton-grande:active {
+            transform: translateY(8px);
+            box-shadow: none;
+        }
+        .indicadores {
+            background: #1a2a1a;
+            border-radius: 40px;
+            padding: 15px;
+            margin: 15px 0;
+            border: 2px solid #3a8;
+            display: flex;
+            justify-content: space-around;
+            font-size: 1.2rem;
+            transition: all 0.5s;
+        }
+        body.pineal-mode.estado-armonico .indicadores {
+            background: #2a1a3a;
+            border-color: #a56eff;
+            color: #e0b0ff;
+        }
+        body.prostate-mode.estado-armonico .indicadores {
+            background: #3a1a1a;
+            border-color: #c86;
+            color: #ffc0c0;
+        }
+        .valor {
+            color: #8f8;
+            font-weight: bold;
+        }
+        body.pineal-mode.estado-armonico .valor {
+            color: #d8a0ff;
+        }
+        body.prostate-mode.estado-armonico .valor {
+            color: #ffb0b0;
+        }
+        .cardiaco { color: #ff88aa; }
+        .barra-z {
+            background: #1a2a1a;
+            border-radius: 20px;
+            height: 30px;
+            margin: 10px 0;
+            border: 2px solid #3a8;
+            overflow: hidden;
+            transition: all 0.5s;
+        }
+        body.pineal-mode.estado-armonico .barra-z {
+            border-color: #a56eff;
+        }
+        body.prostate-mode.estado-armonico .barra-z {
+            border-color: #c86;
+        }
+        .nivel-z {
+            width: 50%;
+            height: 100%;
+            background: #4a8;
+            transition: width 0.2s, background 0.5s;
+        }
+        body.pineal-mode.estado-armonico .nivel-z {
+            background: #b07cff;
+        }
+        body.prostate-mode.estado-armonico .nivel-z {
+            background: #c96;
+        }
+        .alerta { 
+            background: #3a2a2a;
+            border-color: #f88;
+            color: #faa;
+            display: none;
+        }
+        footer {
+            margin-top: 20px;
+            opacity: 0.7;
+            font-size: 0.9rem;
         }
     </style>
 </head>
-<body>
-
-<div class="nave-box">
-    <h1>RESONANCIA VIOLETA</h1>
-    
-    <div id="grafica_plasma"></div>
-
-    <div class="info">
-        Registro de interacción: Lápiz de Salud + Imán + Bola Facetada.<br>
-        Enfoque: Sentir el campo con los ojos cerrados.
+<body class="pineal-mode">
+    <div class="container">
+        <h1>🌿 WINTER · DUAL</h1>
+        
+        <!-- Selector de modo -->
+        <div class="selector-modo">
+            <div class="modo-btn pineal" id="modoPineal">🌙 PINEAL (8 Hz)</div>
+            <div class="modo-btn prostate" id="modoProstate">🔴 PRÓSTATA (10.5 Hz)</div>
+        </div>
+        
+        <div class="tiempo" id="cuentaAtras">21:00</div>
+        
+        <div class="boton-grande" id="btnIniciar">INICIAR</div>
+        
+        <div class="indicadores">
+            <span>❤️ <span id="valorBPM" class="valor">--</span></span>
+            <span>🌬️ <span id="valorRPM" class="valor">--</span></span>
+            <span>⚖️ <span id="valorZ" class="valor">0.0</span></span>
+        </div>
+        
+        <!-- Manómetro de silencio -->
+        <div class="barra-z">
+            <div class="nivel-z" id="barraZ" style="width:50%"></div>
+        </div>
+        
+        <div class="indicadores armonia" id="indicadorArmonia" style="display:none;">
+            ✨ ESTADO DE ARMONÍA ✨
+        </div>
+        
+        <div class="indicadores alerta" id="alertaDespegue">
+            ⚠️ COLOCA EL CELULAR SOBRE EL PECHO
+        </div>
+        
+        <footer>
+            Apoya sobre el esternón · Elige modo según objetivo
+        </footer>
     </div>
-</div>
 
-<script>
-    function flujoOriginal() {
-        var t = [];
-        var v = [];
-        for (var i = 0; i < 120; i++) {
-            t.push(i);
-            // Representación visual de la vibración que sientes
-            var pulso = 50 + 10 * Math.sin(i * 0.2) + (Math.random() * 8);
-            v.push(pulso);
+    <script>
+        // ===========================================
+        // CONSTANTES
+        // ===========================================
+        const PHI = 1.618033988749895;
+        
+        // Modo Pineal (8 Hz)
+        const PINEAL_IZQ = 436;
+        const PINEAL_DER = 428;
+        
+        // Modo Próstata (10.5 Hz)
+        const PROSTATE_IZQ = 210;
+        const PROSTATE_DER = 220.5; // Diferencia 10.5 Hz
+        
+        const DURACION_SESION = 21 * 60; // 21 minutos
+        const INTERVALO_PULSO = 50; // ms
+        const INTERVALO_REGISTRO = 1000; // 1 segundo
+        
+        // Umbrales de armonía
+        const UMBRAL_RPM_ARMONIA = 10;
+        const UMBRAL_VARIANZA_ARMONIA = 0.03;
+        const Z_IDEAL_TUMBADO = -9.8;
+        const Z_IDEAL_SENTADO = 0.0;
+        const TOLERANCIA_Z = 0.5;
+
+        // ===========================================
+        // ESTADO
+        // ===========================================
+        let modoActual = 'pineal'; // 'pineal' o 'prostate'
+        let sistemaActivo = false;
+        let tiempoRestante = DURACION_SESION;
+        let tiempoInicio = 0;
+        let wakeLock = null;
+        let audioCtx = null;
+        let oscIzq = null, oscDer = null;
+        let gananciaIzq = null, gananciaDer = null;
+        let merger = null;
+        
+        // Estado de audio actual
+        let armoniaActiva = false;
+        
+        // Para transición suave
+        let targetFreqIzq = PINEAL_IZQ;
+        let targetFreqDer = PINEAL_DER;
+        
+        // Sensores
+        let ultimoX = 0, ultimoY = 0, ultimoZ = 0;
+        let bufferZ = [];
+        let bpmActual = 0;
+        let rpmActual = 0;
+        let varianzaZ = 0;
+        let enAlerta = false;
+
+        // Registro CSV
+        let registros = [];
+        let intervaloRegistro = null;
+
+        // Elementos DOM
+        const cuentaAtrasEl = document.getElementById('cuentaAtras');
+        const btnIniciar = document.getElementById('btnIniciar');
+        const valorBPM = document.getElementById('valorBPM');
+        const valorRPM = document.getElementById('valorRPM');
+        const valorZ = document.getElementById('valorZ');
+        const barraZ = document.getElementById('barraZ');
+        const indicadorArmonia = document.getElementById('indicadorArmonia');
+        const alertaDespegue = document.getElementById('alertaDespegue');
+        const bodyEl = document.body;
+        const modoPinealBtn = document.getElementById('modoPineal');
+        const modoProstateBtn = document.getElementById('modoProstate');
+
+        // ===========================================
+        // CAMBIO DE MODO
+        // ===========================================
+        modoPinealBtn.addEventListener('click', () => {
+            if (sistemaActivo) {
+                alert('Detén la sesión antes de cambiar de modo');
+                return;
+            }
+            modoActual = 'pineal';
+            bodyEl.classList.remove('prostate-mode');
+            bodyEl.classList.add('pineal-mode');
+            targetFreqIzq = PINEAL_IZQ;
+            targetFreqDer = PINEAL_DER;
+            console.log('Modo Pineal activado');
+        });
+
+        modoProstateBtn.addEventListener('click', () => {
+            if (sistemaActivo) {
+                alert('Detén la sesión antes de cambiar de modo');
+                return;
+            }
+            modoActual = 'prostate';
+            bodyEl.classList.remove('pineal-mode');
+            bodyEl.classList.add('prostate-mode');
+            targetFreqIzq = PROSTATE_IZQ;
+            targetFreqDer = PROSTATE_DER;
+            console.log('Modo Próstata activado');
+        });
+
+        // ===========================================
+        // FUNCIONES DE TIEMPO
+        // ===========================================
+        function formatearTiempo(s) {
+            const m = Math.floor(s / 60);
+            const seg = s % 60;
+            return `${m.toString().padStart(2, '0')}:${seg.toString().padStart(2, '0')}`;
         }
-        return { x: t, y: v };
-    }
 
-    var datos = flujoOriginal();
+        // ===========================================
+        // WAKE LOCK
+        // ===========================================
+        async function activarWakeLock() {
+            if ('wakeLock' in navigator) {
+                try {
+                    wakeLock = await navigator.wakeLock.request('screen');
+                } catch (err) {}
+            }
+        }
 
-    var trace = {
-        x: datos.x,
-        y: datos.y,
-        fill: 'tozeroy',
-        type: 'scatter',
-        mode: 'lines',
-        line: { color: '#bc80ff', width: 3, shape: 'spline' },
-        fillcolor: 'rgba(106, 0, 255, 0.2)',
-        name: 'Plasma'
-    };
+        function liberarWakeLock() {
+            if (wakeLock) {
+                wakeLock.release();
+                wakeLock = null;
+            }
+        }
 
-    var layout = {
-        paper_bgcolor: 'rgba(0,0,0,0)',
-        plot_bgcolor: 'rgba(0,0,0,0)',
-        xaxis: { showgrid: false, color: '#6a00ff' },
-        yaxis: { showgrid: true, gridcolor: '#2a0055', color: '#6a00ff' },
-        margin: { t: 20, b: 40, l: 50, r: 20 }
-    };
+        // ===========================================
+        // SONIDOS DE FEEDBACK
+        // ===========================================
+        function sonidoGota() {
+            if (!audioCtx) return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.value = 600;
+            gain.gain.value = 0.1;
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.2);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.2);
+        }
 
-    Plotly.newPlot('grafica_plasma', [trace], layout);
-</script>
+        // ===========================================
+        // SENSORES
+        // ===========================================
+        function iniciarSensores() {
+            if (window.DeviceMotionEvent) {
+                window.addEventListener('devicemotion', (event) => {
+                    const acc = event.accelerationIncludingGravity;
+                    if (acc) {
+                        ultimoX = acc.x || 0;
+                        ultimoY = acc.y || 0;
+                        ultimoZ = acc.z || 0;
+                        valorZ.innerText = ultimoZ.toFixed(1);
+                        
+                        // Actualizar barra según posición ideal
+                        let idealZ = (modoActual === 'pineal') ? Z_IDEAL_TUMBADO : Z_IDEAL_SENTADO;
+                        let rango = 2.0; // +/- 1 G alrededor del ideal
+                        let porcentaje = ((ultimoZ - (idealZ - 1.0)) / rango) * 100;
+                        porcentaje = Math.max(0, Math.min(100, porcentaje));
+                        barraZ.style.width = porcentaje + '%';
 
+                        // Alerta de reubicación
+                        if (sistemaActivo && !armoniaActiva) {
+                            const desviacion = Math.abs(ultimoZ - idealZ);
+                            if (desviacion > TOLERANCIA_Z) {
+                                if (navigator.vibrate) {
+                                    navigator.vibrate(30);
+                                } else {
+                                    sonidoGota();
+                                }
+                            }
+                        }
+
+                        // Detectar despegue extremo
+                        if (sistemaActivo) {
+                            const nuevaAlerta = (ultimoZ < 5.0 || ultimoZ > 15.0);
+                            if (nuevaAlerta && !enAlerta) {
+                                enAlerta = true;
+                                alertaDespegue.style.display = 'flex';
+                            } else if (!nuevaAlerta && enAlerta) {
+                                enAlerta = false;
+                                alertaDespegue.style.display = 'none';
+                            }
+                        }
+
+                        bufferZ.push({ valor: ultimoZ, tiempo: Date.now() });
+                        if (bufferZ.length > 300) bufferZ.shift();
+                    }
+                });
+            }
+        }
+
+        // Análisis de BPM, RPM y varianza (cada 2 segundos)
+        function iniciarAnalisis() {
+            setInterval(() => {
+                if (!sistemaActivo) return;
+
+                const ahora = Date.now();
+                const ventana = bufferZ.filter(d => ahora - d.tiempo < 30000);
+                if (ventana.length < 50) return;
+
+                const valores = ventana.map(d => d.valor);
+                
+                // RPM
+                let picosResp = 0;
+                for (let i = 2; i < valores.length - 2; i++) {
+                    if (valores[i] > valores[i-1] && valores[i] > valores[i-2] &&
+                        valores[i] > valores[i+1] && valores[i] > valores[i+2]) {
+                        picosResp++;
+                    }
+                }
+                const duracionMin = (ahora - ventana[0].tiempo) / 60000;
+                rpmActual = duracionMin > 0 ? Math.round(picosResp / duracionMin) : 12;
+                valorRPM.innerText = rpmActual;
+
+                // Varianza
+                const media = valores.reduce((a, b) => a + b, 0) / valores.length;
+                const sumaCuadrados = valores.reduce((a, b) => a + Math.pow(b - media, 2), 0);
+                varianzaZ = sumaCuadrados / valores.length;
+
+                // BPM (cardíaco)
+                const mediaMovil = [];
+                for (let i = 0; i < valores.length; i++) {
+                    let suma = 0, count = 0;
+                    for (let j = Math.max(0, i-5); j < Math.min(valores.length, i+5); j++) {
+                        suma += valores[j];
+                        count++;
+                    }
+                    mediaMovil.push(suma / count);
+                }
+
+                const filtrada = [];
+                for (let i = 0; i < valores.length; i++) {
+                    filtrada.push(valores[i] - mediaMovil[i]);
+                }
+
+                let picosCard = 0;
+                const umbral = 0.02;
+                for (let i = 2; i < filtrada.length - 2; i++) {
+                    if (filtrada[i] > umbral && 
+                        filtrada[i] > filtrada[i-1] && filtrada[i] > filtrada[i-2] &&
+                        filtrada[i] > filtrada[i+1] && filtrada[i] > filtrada[i+2]) {
+                        picosCard++;
+                    }
+                }
+                const bpmEstimado = Math.round(picosCard / duracionMin);
+                if (bpmEstimado > 40 && bpmEstimado < 150) {
+                    bpmActual = bpmEstimado;
+                    valorBPM.innerText = bpmActual;
+                }
+
+                // Evaluar armonía
+                const armonia = (rpmActual < UMBRAL_RPM_ARMONIA && varianzaZ < UMBRAL_VARIANZA_ARMONIA);
+                
+                if (armonia && !armoniaActiva) {
+                    activarModoArmonia();
+                } else if (!armonia && armoniaActiva) {
+                    desactivarModoArmonia();
+                }
+            }, 2000);
+        }
+
+        // ===========================================
+        // CAMBIO DE ESTADO (ARMONÍA)
+        // ===========================================
+        function activarModoArmonia() {
+            if (armoniaActiva) return;
+            armoniaActiva = true;
+            
+            bodyEl.classList.add('estado-armonico');
+            indicadorArmonia.style.display = 'flex';
+            
+            // Las frecuencias ya están en target según el modo
+            // Aseguramos que los osciladores apunten al target
+            if (audioCtx && oscIzq && oscDer) {
+                const ahora = audioCtx.currentTime;
+                oscIzq.frequency.linearRampToValueAtTime(targetFreqIzq, ahora + 3);
+                oscDer.frequency.linearRampToValueAtTime(targetFreqDer, ahora + 3);
+            }
+        }
+
+        function desactivarModoArmonia() {
+            if (!armoniaActiva) return;
+            armoniaActiva = false;
+            
+            bodyEl.classList.remove('estado-armonico');
+            indicadorArmonia.style.display = 'none';
+            
+            // Las frecuencias se mantienen según el modo (no cambian al salir)
+        }
+
+        // ===========================================
+        // AUDIO BINAURAL CON PULSO ÁUREO
+        // ===========================================
+        function iniciarAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+
+            // Frecuencias iniciales según modo
+            let freqIzqInicial = (modoActual === 'pineal') ? PINEAL_IZQ : PROSTATE_IZQ;
+            let freqDerInicial = (modoActual === 'pineal') ? PINEAL_DER : PROSTATE_DER;
+
+            oscIzq = audioCtx.createOscillator();
+            oscDer = audioCtx.createOscillator();
+            oscIzq.type = 'sine';
+            oscDer.type = 'sine';
+            oscIzq.frequency.value = freqIzqInicial;
+            oscDer.frequency.value = freqDerInicial;
+
+            gananciaIzq = audioCtx.createGain();
+            gananciaDer = audioCtx.createGain();
+            gananciaIzq.gain.value = 0;
+            gananciaDer.gain.value = 0;
+
+            oscIzq.connect(gananciaIzq);
+            oscDer.connect(gananciaDer);
+
+            merger = audioCtx.createChannelMerger(2);
+            gananciaIzq.connect(merger, 0, 0);
+            gananciaDer.connect(merger, 0, 1);
+            merger.connect(audioCtx.destination);
+
+            oscIzq.start();
+            oscDer.start();
+
+            // Modulación de pulso (Ley de Winter)
+            const inicioMod = Date.now();
+            const intervaloMod = setInterval(() => {
+                if (!sistemaActivo) {
+                    clearInterval(intervaloMod);
+                    return;
+                }
+
+                const t = (Date.now() - inicioMod) / 1000;
+                const ciclo = PHI;
+                const fase = (t % ciclo) / ciclo;
+
+                // Pulso logarítmico
+                let amplitud = Math.exp(-fase * 8);
+                amplitud = 0.05 + amplitud * 0.45;
+                gananciaIzq.gain.value = amplitud;
+                gananciaDer.gain.value = amplitud;
+
+                // Vibración específica por modo
+                if (fase < 0.618 && navigator.vibrate) {
+                    if (modoActual === 'pineal') {
+                        // Pulso estándar (50 ms)
+                        navigator.vibrate(50);
+                    } else {
+                        // Modo próstata: 589 ms ON, 364 ms OFF
+                        // Como estamos dentro del ciclo de fase, aplicamos el patrón completo
+                        const cicloMs = PHI * 1000; // 1618 ms
+                        const onTime = 589;
+                        const offTime = 364;
+                        // Reiniciamos la vibración en cada ciclo
+                        navigator.vibrate([onTime, offTime]);
+                    }
+                }
+            }, INTERVALO_PULSO);
+
+            return intervaloMod;
+        }
+
+        // ===========================================
+        // REGISTRO DE DATOS
+        // ===========================================
+        function iniciarRegistro() {
+            if (intervaloRegistro) clearInterval(intervaloRegistro);
+            intervaloRegistro = setInterval(() => {
+                if (!sistemaActivo) return;
+
+                const tiempoRel = (Date.now() - tiempoInicio) / 1000;
+                const armonia = armoniaActiva ? 1 : 0;
+
+                registros.push({
+                    t: tiempoRel.toFixed(2),
+                    x: ultimoX.toFixed(3),
+                    y: ultimoY.toFixed(3),
+                    z: ultimoZ.toFixed(3),
+                    bpm: bpmActual,
+                    rpm: rpmActual,
+                    varianza: varianzaZ.toFixed(4),
+                    armonia: armonia,
+                    modo: modoActual
+                });
+            }, INTERVALO_REGISTRO);
+        }
+
+        // ===========================================
+        // GENERAR CSV
+        // ===========================================
+        function descargarCSV() {
+            if (registros.length === 0) return;
+            let csv = 'tiempo,x,y,z,bpm,rpm,varianza,armonia,modo\n';
+            registros.forEach(r => {
+                csv += `${r.t},${r.x},${r.y},${r.z},${r.bpm},${r.rpm},${r.varianza},${r.armonia},${r.modo}\n`;
+            });
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `winter_${modoActual}_${new Date().toISOString().slice(0,19).replace(/:/g, '-')}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // ===========================================
+        // CONTROL DE SESIÓN
+        // ===========================================
+        function iniciarSesion() {
+            if (sistemaActivo) {
+                detenerSesion();
+                return;
+            }
+
+            sistemaActivo = true;
+            tiempoRestante = DURACION_SESION;
+            tiempoInicio = Date.now();
+            registros = [];
+            armoniaActiva = false;
+
+            btnIniciar.innerText = 'DETENER';
+            btnIniciar.classList.add('activo');
+
+            activarWakeLock();
+            iniciarSensores();
+            iniciarAnalisis();
+
+            const intervaloMod = iniciarAudio();
+            iniciarRegistro();
+
+            const intervaloCuenta = setInterval(() => {
+                if (!sistemaActivo) {
+                    clearInterval(intervaloCuenta);
+                    return;
+                }
+                tiempoRestante--;
+                if (tiempoRestante <= 0) {
+                    detenerSesion();
+                } else {
+                    cuentaAtrasEl.innerText = formatearTiempo(tiempoRestante);
+                }
+            }, 1000);
+
+            window._intervaloMod = intervaloMod;
+            window._intervaloCuenta = intervaloCuenta;
+        }
+
+        function detenerSesion() {
+            if (!sistemaActivo) return;
+
+            sistemaActivo = false;
+
+            if (window._intervaloMod) clearInterval(window._intervaloMod);
+            if (window._intervaloCuenta) clearInterval(window._intervaloCuenta);
+            if (intervaloRegistro) clearInterval(intervaloRegistro);
+
+            if (oscIzq) {
+                oscIzq.stop();
+                oscIzq = null;
+            }
+            if (oscDer) {
+                oscDer.stop();
+                oscDer = null;
+            }
+            if (audioCtx) {
+                audioCtx.close();
+                audioCtx = null;
+            }
+
+            liberarWakeLock();
+            navigator.vibrate(0);
+
+            descargarCSV();
+
+            btnIniciar.innerText = 'INICIAR';
+            btnIniciar.classList.remove('activo');
+            cuentaAtrasEl.innerText = formatearTiempo(DURACION_SESION);
+            alertaDespegue.style.display = 'none';
+            indicadorArmonia.style.display = 'none';
+            bodyEl.classList.remove('estado-armonico');
+            enAlerta = false;
+        }
+
+        // ===========================================
+        // EVENTO DEL BOTÓN
+        // ===========================================
+        btnIniciar.addEventListener('click', iniciarSesion);
+
+        // Inicializar sensores pasivamente
+        iniciarSensores();
+    </script>
 </body>
 </html>
